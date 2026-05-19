@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>广州巴士集团调度中心</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/style.css?v=events-ui-4" />
+  </head>
+  <body class="theme-gemini">
+    <div class="bg-mesh bg-mesh--light" aria-hidden="true"></div>
+    <div class="bg-blob bg-blob--a bg-blob--soft" aria-hidden="true"></div>
+    <div class="bg-blob bg-blob--b bg-blob--soft" aria-hidden="true"></div>
+
+    <div id="view-landing" class="view view--active app-shell" data-view="landing">
+      <aside class="app-sidebar glass-sidebar" id="app-sidebar">
+        <div class="app-sidebar__brand">
+          <button type="button" class="icon-btn" id="btn-sidebar-toggle" aria-expanded="true" aria-label="收起侧栏">
+            <span class="icon-btn__bars" aria-hidden="true"></span>
+          </button>
+          <span class="app-sidebar__logo-text">广州巴士集团调度中心</span>
+        </div>
+        <button
+          type="button"
+          class="app-hot-events"
+          id="btn-hot-events"
+          data-go="events"
+          onclick="typeof window.__GZ_BUS_NAV__==='function'&&window.__GZ_BUS_NAV__('events')"
+        >
+          <span class="app-hot-events__icon" aria-hidden="true">◉</span>
+          <span class="app-hot-events__label">热点事件监测</span>
+        </button>
+        <button type="button" class="app-new-chat" id="btn-new-chat">
+          <span class="app-new-chat__icon" aria-hidden="true">＋</span>
+          <span class="app-new-chat__label">发起新对话</span>
+        </button>
+        <div class="conv-list-section">
+          <p class="conv-list-caption">对话</p>
+          <div class="conv-list" id="conv-list" role="list"></div>
+          <button type="button" class="conv-more hide" id="conv-load-more">加载更多</button>
+        </div>
+        <p class="app-sidebar__hint hide" id="conv-login-hint">登录后可同步云端会话列表</p>
+      </aside>
+
+      <div class="app-main">
+        <header class="app-header glass">
+          <div class="app-header__left">
+            <span class="app-header__eyebrow">画布</span>
+            <h2 class="app-header__title" id="stage-title">新对话</h2>
+          </div>
+          <div class="app-header__right">
+            <div class="hdr-status hide" id="hdr-status-wrap" aria-live="polite">
+              <span class="app-rail__pulse hide" id="rail-thinking" aria-hidden="true"></span>
+              <span class="status-dot" id="ws-status-dot" aria-hidden="true"></span>
+              <span id="ws-status-text">就绪</span>
+            </div>
+            <!-- <button type="button" class="text-link text-link--header hide" id="btn-code-toggle">原始流</button> -->
+            <button type="button" class="btn btn--ghost btn--sm hide" id="btn-invite" data-require-auth>协作</button>
+            <button type="button" class="btn btn--ghost btn--sm" data-go="auth" data-auth-mode="login" data-guest-only>
+              Log in
+            </button>
+            <button type="button" class="btn btn--primary btn--sm" data-go="auth" data-auth-mode="signup" data-guest-only>
+              Sign up
+            </button>
+          </div>
+        </header>
+
+        <div class="app-split">
+          <main class="app-canvas" id="app-canvas" aria-live="polite">
+            <div class="canvas-welcome" id="canvas-welcome">
+              <p class="canvas-welcome__eyebrow">智能调度</p>
+              <h1 class="canvas-welcome__title">一句话发起线路与运力问询</h1>
+              <p class="canvas-welcome__sub">
+                中央画布展示完整对话与 Markdown 渲染；底部工具栏常驻输入。
+              </p>
+            </div>
+            <div class="center-pending hide" id="center-pending"></div>
+            <div class="chat-thread canvas-scroll" id="chat-thread">
+              <div class="chat-placeholder" id="canvas-placeholder">
+                <p class="chat-placeholder__text">在底部输入调度场景，Enter 发送。</p>
+              </div>
+              <div class="canvas__history hide" id="canvas-history" aria-label="历史问答"></div>
+              <div class="chat-current hide" id="chat-current">
+                <article class="canvas-block canvas-block--live canvas-block--inline">
+                  <div class="canvas-block__label">你</div>
+                  <div class="canvas-block__user" id="current-user-text"></div>
+                  <div class="canvas-inline-loading hide" id="canvas-loading">
+                    <span class="spinner spinner--thinking" aria-hidden="true"></span>
+                    <span>正在思考…</span>
+                  </div>
+                  <div class="canvas-block__label">助手</div>
+                  <div class="canvas-block__answer markdown-body hide" id="canvas-stream"></div>
+                </article>
+              </div>
+              <div class="thread-system" id="thread-system" aria-live="assertive"></div>
+              <pre class="canvas__raw hide" id="canvas-raw" aria-label="原始流调试"></pre>
+            </div>
+          </main>
+        </div>
+      </div>
+
+      <div class="app-dock-outer">
+        <div class="dock-chips-row" id="landing-chips" aria-label="推荐提示">
+          <button type="button" class="chip chip--dock" data-chip>大型活动散场接驳与截流</button>
+          <button type="button" class="chip chip--dock" data-chip>体育西路站大客流处置顺序</button>
+          <button type="button" class="chip chip--dock" data-chip>断面运力监测要点</button>
+          <button type="button" class="chip chip--dock" data-chip>暴雨线路临时调整话术</button>
+        </div>
+        <div class="app-dock glass-dock" id="app-dock">
+          <button type="button" class="dock-icon-btn" id="dock-attach" aria-label="附件" title="附件">＋</button>
+          <!-- <button type="button" class="dock-mode" id="dock-mode" title="开发 / 调试">开发</button> -->
+          <div class="dock-input-wrap">
+            <label class="sr-only" for="landing-prompt">输入调度问题</label>
+            <textarea
+              id="landing-prompt"
+              class="dock-input"
+              rows="1"
+            ></textarea>
+          </div>
+          <button type="button" class="dock-send btn btn--primary" id="landing-send">发送</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="view-events" class="view events-view" data-view="events">
+      <div class="events-shell glass">
+        <header class="events-header">
+          <button type="button" class="text-link events-back" data-go="landing">← 返回画布</button>
+          <div class="events-header__center">
+            <p class="events-eyebrow">热点接驳</p>
+            <h1 class="events-title">热点事件监测</h1>
+            
+          </div>
+          <button type="button" class="btn btn--primary btn--sm" id="btn-events-refresh">刷新</button>
+        </header>
+
+        <section class="events-toolbar" aria-label="筛选与统计">
+          <label class="events-search" for="events-search">
+            <span class="events-search__icon" aria-hidden="true">⌕</span>
+            <input id="events-search" type="text" placeholder="搜索活动名称 / 场馆 / 演出时间" />
+          </label>
+          <div class="events-stats" id="events-stats"></div>
+        </section>
+
+        <p class="events-meta" id="events-meta" aria-live="polite"></p>
+        <div class="events-list" id="events-list"></div>
+      </div>
+    </div>
+
+    <div id="view-auth" class="view" data-view="auth">
+      <div class="auth-split">
+        <div class="auth-form-panel">
+          <button type="button" class="text-link" data-go="landing">← 返回</button>
+          <h1 class="auth-title" id="auth-title">欢迎回来</h1>
+          <p class="auth-lead" id="auth-lead">使用任意方式进入系统（演示环境，无真实鉴权）。</p>
+
+          <button type="button" class="btn btn--oauth" data-fake-login="google">使用 Google 继续</button>
+          <button type="button" class="btn btn--oauth" data-fake-login="github">使用 GitHub 继续</button>
+
+          <div class="field">
+            <span>邮箱</span>
+            <input type="email" autocomplete="username" placeholder="you@example.com" />
+          </div>
+          <div class="field">
+            <span>密码</span>
+            <input type="password" autocomplete="current-password" placeholder="••••••••" />
+          </div>
+          <button type="button" class="btn btn--primary btn--block" id="auth-submit">进入系统</button>
+        </div>
+        <div class="auth-art" aria-hidden="true">
+          <div class="auth-art__blob"></div>
+          <div class="auth-art__inner">
+            <p class="auth-art__tag">广州巴士集团</p>
+            <p class="auth-art__headline">调度中心 · 对话式辅助</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <input type="file" id="file-attach" class="hide" multiple aria-hidden="true" />
+
+    <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+    <script src="/app.js?v=events-ui-5" defer></script>
+  </body>
+</html>

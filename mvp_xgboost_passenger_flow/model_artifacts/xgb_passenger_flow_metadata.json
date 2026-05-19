@@ -1,0 +1,12 @@
+{
+  "bundle_path": "model_artifacts\\xgb_passenger_flow_bundle.joblib",
+  "feature_count": 33,
+  "metrics": {
+    "mae": 4.049075197940749,
+    "rmse": 5.085235436736302,
+    "mape": 4.95262301576908
+  },
+  "known_station_count": 20,
+  "known_line_count": 5,
+  "known_event_type_count": 4
+}
